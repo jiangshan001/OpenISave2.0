@@ -16,6 +16,11 @@ export interface CashFlowPoint {
   net_minor: number;
 }
 
+export interface ReportCashFlowPoint extends CashFlowPoint {
+  /** All recorded income minus expenses through this month, in base minor units. */
+  cumulative_minor: number;
+}
+
 export interface DashboardAccount {
   id: number;
   name: string;
@@ -162,5 +167,5 @@ export interface MonthlyReport {
     lines: DashboardBudgetLine[];
   };
   goals: DashboardGoal[];
-  cash_flow_series: CashFlowPoint[];
+  cash_flow_series: ReportCashFlowPoint[];
 }

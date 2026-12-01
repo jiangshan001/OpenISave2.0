@@ -2,6 +2,7 @@ import { Card, Col, Empty, Row } from 'antd';
 import { useState } from 'react';
 
 import { CashFlowChart } from '@/components/charts/CashFlowChart';
+import { CumulativeCashFlowChart } from '@/components/charts/CumulativeCashFlowChart';
 import { CategoryPieChart } from '@/components/charts/CategoryPieChart';
 import { PageHeader } from '@/components/common/PageHeader';
 import { StateBoundary } from '@/components/common/StateBoundary';
@@ -41,13 +42,22 @@ export function ReportsPage() {
           <>
             <ReportSummary report={data} />
 
+            <div className="oi-section-gap">
+              <Card title="Cash flow, last 12 months" variant="borderless">
+                <CashFlowChart
+                  data={data.cash_flow_series}
+                  currency={data.base_currency}
+                  height={300}
+                />
+              </Card>
+            </div>
+
             <Row gutter={[16, 16]} className="oi-section-gap">
               <Col xs={24} xxl={12}>
-                <Card title="Cash flow, last 12 months" variant="borderless">
-                  <CashFlowChart
+                <Card title="Cumulative cash flow" variant="borderless">
+                  <CumulativeCashFlowChart
                     data={data.cash_flow_series}
                     currency={data.base_currency}
-                    height={300}
                   />
                 </Card>
               </Col>

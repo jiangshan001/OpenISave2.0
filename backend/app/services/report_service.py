@@ -66,6 +66,21 @@ class ReportService:
             )
         return rows
 
+    def _cash_flow_series(self, year: int, month: int) -> list[dict]:
+        """Month-end cash flow since the first recorded income or expense.
+
+        The chart shows twelve months, but its opening value includes all
+        earlier transactions. Opening balances and transfers are not cash flow.
+        """
+        series = self.dashboard.cash_flow_series(year, month, months=12)
+        first_month = date.fromisoformat(f"{series[0]['month']}-01")
+        previous = self.transactions.period_totals(date.min, first_month - timedelta(days=1))
+        cumulative = previous[TransactionType.INCOME.value] - previous[TransactionType.EXPENSE.value]
+        for point in series:
+            cumulative += point["net_minor"]
+            point["cumulative_minor"] = cumulative
+        return series
+
     def monthly(self, year: int, month: int) -> dict:
         start, end = month_bounds(year, month)
         totals = self.transactions.period_totals(start, end)
@@ -116,5 +131,5 @@ class ReportService:
                 }
                 for item in self.goals.list_progress()
             ],
-            "cash_flow_series": self.dashboard.cash_flow_series(year, month, months=12),
+            "cash_flow_series": self._cash_flow_series(year, month),
         }

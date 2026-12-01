@@ -9,6 +9,17 @@ key is kept in Windows Credential Manager. Outbound requests fetch exchange rate
 (currency codes only), public update information and signed app update packages.
 Ledger data, account details and encryption keys stay on this computer.
 
+## What's new in 2.4.7
+
+- **Cumulative cash flow:** Reports now shows a separate trend chart alongside
+  the existing monthly income, expense and net figures. Select a report month to
+  see the twelve months ending there, and expand the chart's monthly values for
+  exact amounts.
+- Each point is all recorded income minus expenses through that month, including
+  transactions before the chart's visible range. It uses each transaction's
+  saved exchange rate and excludes opening balances and transfers, so it is not
+  an account balance or net worth.
+
 ## What's new in 2.4.6
 
 - **Provident Fund income:** new ledgers and existing ledgers without an equivalent

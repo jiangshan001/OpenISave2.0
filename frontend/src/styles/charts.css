@@ -80,6 +80,44 @@
   color: var(--oi-text);
 }
 
+.oi-cumulative-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.oi-cumulative-description {
+  flex: 1 1 240px;
+  max-width: 620px;
+  margin: 0;
+  color: var(--oi-muted);
+  font-size: 12.5px;
+}
+
+.oi-cumulative-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: var(--oi-muted);
+  font-size: 12px;
+}
+
+.oi-cumulative-details {
+  margin-top: 8px;
+  color: var(--oi-text-2);
+  font-size: 12.5px;
+}
+
+.oi-cumulative-details summary { cursor: pointer; }
+.oi-cumulative-details table { width: min(100%, 360px); margin-top: 8px; border-collapse: collapse; }
+.oi-cumulative-details th,
+.oi-cumulative-details td { padding: 6px 0; border-bottom: 1px solid var(--oi-border-soft); text-align: left; }
+.oi-cumulative-details td { text-align: right; font-variant-numeric: tabular-nums; }
+.oi-cumulative-details th:last-child { text-align: right; }
+.oi-cumulative-details tbody th { font-weight: 400; }
+
 /* --- category donut ---------------------------------------------------- */
 
 .oi-donut {
