@@ -48,7 +48,9 @@ describe('account theme resolver', () => {
   it('falls back to account-type themes for unknown institutions', () => {
     expect(resolveAccountTheme(account('Cash', null, 'cash'))).toMatchObject({ id: 'cash', source: 'type' });
     expect(resolveAccountTheme(account('Saver', 'Harbour Bank', 'savings')).id).toBe('savings');
-    expect(resolveAccountTheme(account('Pension', null, 'provident_fund')).id).toBe('savings');
+    expect(resolveAccountTheme(account('Pension', null, 'provident_fund')).id).toBe('provident');
+    expect(resolveAccountTheme(account('住房公积金', null, 'bank'))).toMatchObject({ id: 'provident', source: 'type' });
+    expect(resolveAccountTheme(account('公积金', '招商银行', 'bank')).id).toBe('cmb');
     expect(resolveAccountTheme(account('ISA', 'Meridian', 'investment')).id).toBe('investment');
     expect(resolveAccountTheme(account('Card', 'Harbour', 'credit_card')).id).toBe('credit');
     expect(resolveAccountTheme(account('Mortgage', 'Harbour', 'loan')).id).toBe('credit');

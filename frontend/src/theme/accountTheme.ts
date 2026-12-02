@@ -7,8 +7,8 @@
  * fallback palette picked by a stable hash of institution + account name.
  * Nothing here is random and nothing is written back to the vault.
  *
- * Institution themes are inspired by a bank's palette only; no logo, mark or
- * brand artwork is reproduced.
+ * Card artwork is an original interpretation of institutional colours and
+ * physical-card motifs, rather than a copy of an issuer's artwork or logo.
  */
 import type { AccountType } from '@/types';
 
@@ -63,7 +63,7 @@ export const INSTITUTION_THEMES: readonly InstitutionTheme[] = [
 const TYPE_THEMES: Partial<Record<AccountType, { id: string; motif: AccountMotif }>> = {
   cash: { id: 'cash', motif: 'pinstripe' },
   savings: { id: 'savings', motif: 'wave' },
-  provident_fund: { id: 'savings', motif: 'wave' },
+  provident_fund: { id: 'provident', motif: 'rise' },
   investment: { id: 'investment', motif: 'rise' },
   credit_card: { id: 'credit', motif: 'diagonal' },
   loan: { id: 'credit', motif: 'diagonal' },
@@ -133,6 +133,11 @@ export function resolveAccountTheme(account: AccountThemeInput): AccountTheme {
   }
 
   const monogram = monogramFor(institution || account.name);
+  // Older ledgers may have a housing fund recorded as a bank account. This
+  // changes its visual identity only, never the stored account type.
+  if (account.account_type === 'provident_fund' || /公积金|provident\s+fund/i.test(account.name)) {
+    return { id: 'provident', motif: 'rise', source: 'type', monogram };
+  }
   const byType = TYPE_THEMES[account.account_type];
   if (byType) return { ...byType, source: 'type', monogram };
 

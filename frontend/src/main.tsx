@@ -15,6 +15,7 @@ import './styles/overlays.css';
 import './styles/toolbar.css';
 import './styles/cards.css';
 import './styles/accountThemes.css';
+import './styles/accountCards.css';
 import './styles/goals.css';
 import './styles/budgets.css';
 import './styles/transactions.css';

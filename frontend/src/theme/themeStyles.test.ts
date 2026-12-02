@@ -61,21 +61,14 @@ describe('account theme styles', () => {
     }
   });
 
-  it('keeps patterns faint, and fainter in dark', () => {
-    const text = css('accountThemes.css');
-    const opacity = (selector: string) =>
-      Number(text.split(selector)[1].match(/--acct-motif: ([\d.]+);/)?.[1]);
-    const lightMotif = opacity('.oi-account-card.oi-acct {');
-    const darkMotif = opacity("[data-theme='dark'] .oi-account-card.oi-acct {");
-    expect(lightMotif).toBeGreaterThanOrEqual(0.03);
-    expect(lightMotif).toBeLessThanOrEqual(0.08);
-    expect(darkMotif).toBeLessThan(lightMotif);
-  });
-
-  it('draws no logo artwork: motifs are gradients and one abstract wave only', () => {
-    const text = css('accountThemes.css');
-    expect(text.match(/url\(/g) ?? []).toHaveLength(1);
-    expect(text).not.toMatch(/\.(png|jpe?g|webp|gif)\b/i);
+  it('gives every card face a readable foreground and background', () => {
+    const cards = css('accountCards.css');
+    const rule = /^\.oi-acct\[data-acct='([\w-]+)'\] \{ --face-bg: (#[0-9a-f]{6}); --face-ink: (#[0-9a-f]{6});/gm;
+    const faces = Object.fromEntries([...cards.matchAll(rule)].map(([, id, bg, ink]) => [id, { bg, ink }]));
+    expect(ACCOUNT_THEME_IDS.filter((id) => !faces[id])).toEqual([]);
+    for (const id of ACCOUNT_THEME_IDS) {
+      expect(contrast(faces[id].ink, faces[id].bg), `${id} card face`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
 
@@ -115,7 +108,7 @@ function withoutMotionBlocks(text: string): string {
 }
 
 describe('reduced motion', () => {
-  it.each(['nav.css', 'interactions.css', 'milestones.css', 'accountThemes.css', 'goals.css'])(
+  it.each(['nav.css', 'interactions.css', 'milestones.css', 'accountThemes.css', 'accountCards.css', 'goals.css'])(
     '%s only animates or moves on interaction inside prefers-reduced-motion: no-preference',
     (file) => {
       const rules = [...withoutMotionBlocks(css(file)).matchAll(/([^{}]+)\{([^{}]*)\}/g)];

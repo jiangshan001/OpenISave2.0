@@ -27,45 +27,53 @@ export function AccountCard({ account, purposeLabel, onEdit }: AccountCardProps)
       data-acct={theme.id}
       data-motif={theme.motif}
     >
-      <div className="oi-card-title-row">
-        <div className="oi-acct-head">
-          <AccountMonogram theme={theme} />
-          <div className="oi-acct-head-text">
-            <Space size={6} wrap>
-              <span className="oi-account-name">{account.name}</span>
-              {account.is_archived ? <Tag bordered={false}>Archived</Tag> : null}
-              {!account.include_in_net_worth ? (
-                <Tooltip title="Excluded from net worth">
-                  <Tag color="orange" bordered={false}>
-                    Off net worth
-                  </Tag>
-                </Tooltip>
-              ) : null}
-            </Space>
-            <div className="oi-account-institution">
-              {account.institution ?? ACCOUNT_TYPE_LABELS[account.account_type]}
+      <div className="oi-account-face">
+        <div className="oi-card-title-row">
+          <div className="oi-acct-head">
+            <AccountMonogram theme={theme} />
+            <div className="oi-acct-head-text">
+              <Space size={6} wrap>
+                <span className="oi-account-name">{account.name}</span>
+                {account.is_archived ? <Tag bordered={false}>Archived</Tag> : null}
+                {!account.include_in_net_worth ? (
+                  <Tooltip title="Excluded from net worth">
+                    <Tag color="orange" bordered={false}>
+                      Off net worth
+                    </Tag>
+                  </Tooltip>
+                ) : null}
+              </Space>
+              <div className="oi-account-institution">
+                {account.institution ?? ACCOUNT_TYPE_LABELS[account.account_type]}
+              </div>
             </div>
           </div>
+          <span className={`oi-chip oi-chip--quiet${account.is_liability ? ' oi-negative' : ''}`}>
+            {account.currency}
+          </span>
         </div>
-        <span className={`oi-chip oi-chip--quiet${account.is_liability ? ' oi-negative' : ''}`}>
-          {account.currency}
-        </span>
-      </div>
 
-      <div className="oi-account-balance">
-        <MoneyText
-          amountMinor={account.balance_minor}
-          currency={account.currency}
-          baseAmountMinor={account.base_balance_minor}
-          baseCurrency={account.base_currency}
-          size="xl"
-          tone={account.is_liability ? 'negative' : 'neutral'}
-        />
-      </div>
+        <div className="oi-account-card-detail">
+          {(account.account_type === 'bank' || account.account_type === 'credit_card') && theme.id !== 'provident' ? (
+            <span className="oi-card-chip" aria-hidden="true" />
+          ) : null}
+          <div className="oi-account-balance">
+            <span className="oi-account-balance-label">Balance</span>
+            <MoneyText
+              amountMinor={account.balance_minor}
+              currency={account.currency}
+              baseAmountMinor={account.base_balance_minor}
+              baseCurrency={account.base_currency}
+              size="xl"
+              tone={account.is_liability ? 'negative' : 'neutral'}
+            />
+          </div>
+        </div>
 
-      <div className="oi-acct-tags">
-        <span className="oi-chip">{ACCOUNT_TYPE_LABELS[account.account_type]}</span>
-        {purposeLabel ? <span className="oi-chip">{purposeLabel}</span> : null}
+        <div className="oi-acct-tags">
+          <span className="oi-chip">{ACCOUNT_TYPE_LABELS[account.account_type]}</span>
+          {purposeLabel ? <span className="oi-chip">{purposeLabel}</span> : null}
+        </div>
       </div>
 
       <Space size={2} wrap className="oi-account-actions">

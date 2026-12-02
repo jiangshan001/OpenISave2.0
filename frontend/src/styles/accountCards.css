@@ -1,0 +1,224 @@
+/* Card-face colours stay consistent across app themes. The smaller monogram
+   wells elsewhere still use the light/dark palettes in accountThemes.css. */
+.oi-acct[data-acct='hsbc'] { --face-bg: #30363c; --face-ink: #ffffff; }
+.oi-acct[data-acct='boc'] { --face-bg: #234258; --face-ink: #ffffff; }
+.oi-acct[data-acct='cmb'] { --face-bg: #12365d; --face-ink: #ffffff; }
+.oi-acct[data-acct='ccb'] { --face-bg: #174477; --face-ink: #ffffff; }
+.oi-acct[data-acct='monzo'] { --face-bg: #f37765; --face-ink: #1c2635; }
+.oi-acct[data-acct='barclays'] { --face-bg: #07557c; --face-ink: #ffffff; }
+.oi-acct[data-acct='wechat'] { --face-bg: #17633f; --face-ink: #ffffff; }
+.oi-acct[data-acct='alipay'] { --face-bg: #00569c; --face-ink: #ffffff; }
+.oi-acct[data-acct='cash'] { --face-bg: #5b5132; --face-ink: #ffffff; }
+.oi-acct[data-acct='savings'] { --face-bg: #245c64; --face-ink: #ffffff; }
+.oi-acct[data-acct='provident'] { --face-bg: #853d35; --face-ink: #ffffff; }
+.oi-acct[data-acct='investment'] { --face-bg: #383d79; --face-ink: #ffffff; }
+.oi-acct[data-acct='credit'] { --face-bg: #55405e; --face-ink: #ffffff; }
+.oi-acct[data-acct='property'] { --face-bg: #684c39; --face-ink: #ffffff; }
+.oi-acct[data-acct='navy'] { --face-bg: #293e6a; --face-ink: #ffffff; }
+.oi-acct[data-acct='teal'] { --face-bg: #1c5b59; --face-ink: #ffffff; }
+.oi-acct[data-acct='burgundy'] { --face-bg: #703548; --face-ink: #ffffff; }
+.oi-acct[data-acct='violet'] { --face-bg: #55447c; --face-ink: #ffffff; }
+.oi-acct[data-acct='slate'] { --face-bg: #455267; --face-ink: #ffffff; }
+.oi-acct[data-acct='amber'] { --face-bg: #77541f; --face-ink: #ffffff; }
+.oi-acct[data-acct='forest'] { --face-bg: #365c40; --face-ink: #ffffff; }
+
+.oi-account-card.oi-acct {
+  background: transparent;
+  border: 0 !important;
+  box-shadow: none;
+}
+
+.oi-account-card.oi-acct > .ant-card-body {
+  padding: 0;
+}
+
+.oi-account-face {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-height: 206px;
+  padding: 19px 20px 17px;
+  border: 1px solid color-mix(in srgb, var(--face-ink) 15%, transparent);
+  border-radius: 16px;
+  color: var(--face-ink);
+  background: var(--face-bg);
+  box-shadow: 0 9px 22px color-mix(in srgb, var(--face-bg) 22%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--face-ink) 12%, transparent);
+}
+
+.oi-account-face::before,
+.oi-account-face::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.oi-account-face::before {
+  inset: 0;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--face-ink) 8%, transparent), transparent 48%, #0002);
+}
+
+.oi-account-face::after {
+  inset: 0 0 0 28%;
+  opacity: .36;
+  background: repeating-radial-gradient(circle at 100% 12%, transparent 0 15px, var(--face-ink) 16px 17px, transparent 18px 29px);
+  mask-image: linear-gradient(100deg, transparent 0, #000 65%);
+}
+
+/* Original motifs, based on the card families and brand colours in the
+   design notes. They are decorative and contain no issuer or network logo. */
+.oi-acct[data-acct='hsbc'] .oi-account-face::after {
+  inset: 0 0 0 24%;
+  opacity: .9;
+  background: linear-gradient(139deg, transparent 38%, #bd2635 38% 54%, transparent 54%),
+    linear-gradient(42deg, transparent 57%, #8e1e2c 57% 72%, transparent 72%);
+  mask-image: linear-gradient(100deg, transparent, #000 65%);
+}
+
+.oi-acct[data-acct='boc'] .oi-account-face::after {
+  inset: 10% -4% -5% 22%;
+  opacity: .72;
+  background: url('../assets/account-wall.svg') right bottom / contain no-repeat;
+  mask-image: linear-gradient(95deg, transparent, #000 37%);
+}
+
+.oi-acct[data-acct='cmb'] .oi-account-face::after {
+  inset: -20% -22% -20% 22%;
+  opacity: .48;
+  background: repeating-conic-gradient(from 2deg at 72% 50%, #e2be79 0deg 3deg, transparent 3deg 10deg);
+  mask-image: radial-gradient(circle at 72% 50%, transparent 0 14%, #000 16% 49%, transparent 66%),
+    linear-gradient(to right, transparent 15%, #000 80%);
+  mask-composite: intersect;
+}
+
+.oi-acct[data-acct='ccb'] .oi-account-face::after {
+  opacity: .34;
+  background: repeating-radial-gradient(ellipse at 100% 100%, transparent 0 12px, #e3cf9e 13px 15px, transparent 16px 26px);
+}
+
+.oi-acct[data-acct='monzo'] .oi-account-face::after {
+  opacity: .3;
+  background: linear-gradient(135deg, transparent 42%, #ec4f48 42% 62%, transparent 62%),
+    radial-gradient(circle at 92% 28%, #ffc2ac 0 18%, transparent 18.5%);
+}
+
+.oi-acct[data-acct='wechat'] .oi-account-face::after {
+  opacity: .32;
+  background: radial-gradient(ellipse at 66% 38%, #a6ebc6 0 24%, transparent 24.5%),
+    radial-gradient(ellipse at 92% 64%, #a6ebc6 0 21%, transparent 21.5%);
+}
+
+.oi-acct[data-acct='alipay'] .oi-account-face::after,
+.oi-acct[data-acct='barclays'] .oi-account-face::after {
+  opacity: .35;
+  background: repeating-radial-gradient(circle at 90% 50%, transparent 0 15px, #a3dfff 16px 19px, transparent 20px 30px);
+}
+
+.oi-acct[data-acct='provident'] .oi-account-face::after {
+  opacity: .32;
+  background: repeating-linear-gradient(135deg, transparent 0 17px, #f4c8aa 18px 20px, transparent 21px 32px),
+    repeating-linear-gradient(45deg, transparent 0 17px, #f4c8aa 18px 20px, transparent 21px 32px);
+  mask-image: linear-gradient(120deg, transparent 10%, #000 70%);
+}
+
+.oi-acct[data-motif='wave']:not([data-acct='barclays']) .oi-account-face::after {
+  opacity: .27;
+  background: repeating-radial-gradient(ellipse 130% 80% at 100% 105%, transparent 0 11px, var(--face-ink) 12px 14px, transparent 15px 25px);
+}
+
+.oi-acct[data-motif='diagonal'] .oi-account-face::after,
+.oi-acct[data-motif='pinstripe'] .oi-account-face::after {
+  opacity: .22;
+  background: repeating-linear-gradient(135deg, transparent 0 8px, var(--face-ink) 9px 10px, transparent 11px 19px);
+}
+
+.oi-account-face .oi-account-name,
+.oi-account-face .oi-account-balance,
+.oi-account-face .oi-account-balance .oi-negative {
+  color: var(--face-ink);
+  text-shadow: 0 1px 4px color-mix(in srgb, var(--face-bg) 85%, transparent);
+}
+
+.oi-account-face .oi-account-institution,
+.oi-account-face .oi-money-base,
+.oi-account-balance-label {
+  color: color-mix(in srgb, var(--face-ink) 78%, transparent);
+}
+
+.oi-account-face .oi-acct-mark {
+  color: var(--face-ink);
+  background: color-mix(in srgb, var(--face-ink) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--face-ink) 24%, transparent);
+}
+
+.oi-account-face .oi-chip,
+.oi-account-face .ant-tag {
+  color: var(--face-ink);
+  background: color-mix(in srgb, var(--face-ink) 13%, var(--face-bg));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--face-ink) 18%, transparent);
+}
+
+.oi-account-card-detail {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 14px;
+}
+
+.oi-card-chip {
+  flex: none;
+  width: 32px;
+  height: 24px;
+  border: 1px solid #c7ac70;
+  border-radius: 5px;
+  background: linear-gradient(90deg, transparent 30%, #a98a52 31% 33%, transparent 34% 65%, #a98a52 66% 68%, transparent 69%),
+    linear-gradient(0deg, transparent 46%, #a98a52 47% 52%, transparent 53%),
+    linear-gradient(135deg, #efddb2, #c8aa6d);
+}
+
+.oi-account-card-detail .oi-account-balance {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.oi-account-balance-label {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.oi-account-face .oi-acct-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.oi-account-face .oi-acct-head-text { min-width: 0; overflow-wrap: anywhere; }
+.oi-account-face .oi-acct-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; margin-bottom: 0; }
+.oi-account-face .oi-acct-tags .oi-chip { font-weight: 500; }
+
+.oi-account-card.oi-acct .oi-account-actions {
+  width: 100%;
+  margin: 0 !important;
+  padding: 7px 3px 0;
+  border: 0;
+}
+
+.oi-account-card.oi-acct .oi-account-actions .ant-btn { padding-inline: 4px; color: var(--oi-text-2); }
+.oi-account-card.oi-acct .oi-account-actions .ant-btn:hover,
+.oi-account-card.oi-acct .oi-account-actions .ant-btn:focus-visible { color: var(--oi-text) !important; }
+
+/* The desktop sidebar leaves a very narrow card at small window widths. */
+@media (max-width: 600px) {
+  .oi-account-face { padding: 16px 14px; }
+  .oi-account-face .oi-card-title-row { display: block; }
+  .oi-account-face .oi-card-title-row > .oi-chip { display: inline-flex; margin-top: 9px; }
+  .oi-account-card-detail { display: block; margin: 14px 0; }
+  .oi-card-chip { display: block; margin-bottom: 9px; }
+  .oi-account-face .oi-money-xl { font-size: 21px; }
+  .oi-account-card.oi-acct .oi-account-actions .ant-btn { padding-inline: 2px; font-size: 12px; }
+  .oi-account-card.oi-acct .oi-account-actions .anticon { display: none; }
+}
