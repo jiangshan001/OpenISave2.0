@@ -9,6 +9,15 @@ key is kept in Windows Credential Manager. Outbound requests fetch exchange rate
 (currency codes only), public update information and signed app update packages.
 Ledger data, account details and encryption keys stay on this computer.
 
+## What's new in 2.4.8
+
+- **Distinctive account cards:** the Accounts page now uses card-shaped designs
+  inspired by bank cards and digital-wallet colours. HSBC, Bank of China,
+  China Merchants Bank, Monzo, WeChat Pay and Alipay each have their own look.
+- Housing provident funds, savings, loans and other accounts get their own
+  account-type or fallback designs. Account actions, balances and net-worth
+  settings work as before. The update makes no changes to ledger data or schema.
+
 ## What's new in 2.4.7
 
 - **Cumulative cash flow:** Reports now shows a separate trend chart alongside
