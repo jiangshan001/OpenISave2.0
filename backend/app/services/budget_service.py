@@ -99,6 +99,7 @@ class BudgetService:
             Transaction.budget_start_month, Transaction.transaction_date,
         ).where(
             Transaction.is_voided.is_(False),
+            Transaction.reimbursed.is_(False),
             Transaction.type == TransactionType.EXPENSE.value,
             effective_start >= earliest,
             effective_start <= end,

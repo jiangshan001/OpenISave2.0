@@ -1,4 +1,5 @@
-import { Col, DatePicker, Form, Input, InputNumber, Modal, Radio, Row, Select } from 'antd';
+import { useExpenseEvents } from '../ExpenseEvents';
+import { AutoComplete, Checkbox, Col, DatePicker, Form, Input, InputNumber, Modal, Radio, Row, Select } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -19,18 +20,22 @@ interface FormValues {
   transaction_date: Dayjs;
   description: string;
   category_id?: number;
+  event_name?: string;
+  reimbursed?: boolean;
   note?: string;
   budget_months?: number;
   budget_start_month?: Dayjs | null;
 }
 
 interface TransactionFormModalProps {
+  defaultEvent?: string;
   open: boolean;
   transaction?: Transaction | null;
   onClose: () => void;
 }
 
-export function TransactionFormModal({ open, transaction, onClose }: TransactionFormModalProps) {
+export function TransactionFormModal({ open, transaction, defaultEvent, onClose }: TransactionFormModalProps) {
+  const events = useExpenseEvents(open);
   const [form] = Form.useForm<FormValues>();
   const [type, setType] = useState<'expense' | 'income'>('expense');
   const [accountId, setAccountId] = useState<number | undefined>();
@@ -73,6 +78,8 @@ export function TransactionFormModal({ open, transaction, onClose }: Transaction
         transaction_date: dayjs(transaction.transaction_date),
         description: transaction.description,
         category_id: transaction.category_id ?? undefined,
+        event_name: transaction.event_name ?? undefined,
+        reimbursed: transaction.reimbursed ?? false,
         note: transaction.note ?? undefined,
         budget_months: transaction.budget_months ?? 1,
         budget_start_month: transaction.budget_start_month ? dayjs(transaction.budget_start_month) : null,
@@ -84,10 +91,11 @@ export function TransactionFormModal({ open, transaction, onClose }: Transaction
       form.setFieldsValue({
         type: 'expense',
         transaction_date: dayjs(),
+        event_name: defaultEvent,
         budget_months: 1,
       });
     }
-  }, [open, transaction, form]);
+  }, [open, transaction, form, defaultEvent]);
 
   useEffect(() => {
     if (!open || transaction || accountId != null || entryOptions.isPending) return;
@@ -119,6 +127,8 @@ export function TransactionFormModal({ open, transaction, onClose }: Transaction
         transaction_date: toApiDate(values.transaction_date),
         description: values.description?.trim() ?? '',
         category_id: values.category_id ?? null,
+        event_name: values.type === 'expense' ? values.event_name?.trim() || null : null,
+        reimbursed: values.type === 'expense' && Boolean(values.reimbursed),
         note: values.note?.trim() || null,
         budget_months: values.type === 'expense' ? values.budget_months ?? 1 : 1,
         budget_start_month: values.type === 'expense' && values.budget_start_month
@@ -207,6 +217,14 @@ export function TransactionFormModal({ open, transaction, onClose }: Transaction
         </Row>
 
         {type === 'expense' ? <>
+          <Form.Item name="event_name" label="Expense event" rules={[{ max: 100 }]}>
+            <AutoComplete placeholder="Choose or type an event, e.g. Shanghai trip"
+              filterOption={(text, option) => String(option?.value).toLowerCase().includes(text.toLowerCase())}
+              options={events.data?.map(item => ({ value: item.name }))} />
+          </Form.Item>
+          <Form.Item name="reimbursed" valuePropName="checked">
+            <Checkbox>Reimbursed · exclude from spending and budgets</Checkbox>
+          </Form.Item>
           <div className="oi-form-section">Budget allocation</div>
           <p className="oi-muted">Spread this expense over budget months. Cash flow stays on the payment date.</p>
           <Row gutter={16}>

@@ -10,6 +10,8 @@ from app.schemas.common import ApiModel, CurrencyMixin
 
 
 class TransactionCreate(ApiModel):
+    event_name: str | None = Field(default=None, max_length=100)
+    reimbursed: bool = False
     type: TransactionType
     account_id: int
     amount_minor: int = Field(gt=0)
@@ -30,6 +32,8 @@ class TransactionCreate(ApiModel):
 
 
 class TransactionUpdate(ApiModel):
+    event_name: str | None = Field(default=None, max_length=100)
+    reimbursed: bool = False
     type: TransactionType | None = None
     account_id: int | None = None
     amount_minor: int | None = Field(default=None, gt=0)
@@ -82,6 +86,8 @@ class PostingRead(ApiModel):
 
 
 class TransactionRead(ApiModel):
+    event_name: str | None = Field(default=None, max_length=100)
+    reimbursed: bool = False
     id: int
     type: str
     transaction_date: date

@@ -165,6 +165,9 @@ class LedgerService:
             transaction_date=tx_date,
             description=(data.get("description") or "").strip(),
             note=data.get("note"),
+            event_name=(data.get("event_name") or "").strip() or None
+                if tx_type == TransactionType.EXPENSE else None,
+            reimbursed=bool(data.get("reimbursed")) and tx_type == TransactionType.EXPENSE,
             category_id=category_id,
             account_id=account.id,
             amount_minor=amount,
@@ -217,6 +220,8 @@ class LedgerService:
             "transaction_date": data.get("transaction_date", existing.transaction_date),
             "description": data.get("description", existing.description),
             "note": data.get("note", existing.note),
+            "event_name": data.get("event_name", existing.event_name),
+            "reimbursed": data.get("reimbursed", existing.reimbursed),
             "category_id": data.get("category_id", existing.category_id),
             "fx_rate": data.get("fx_rate"),
             "budget_months": data.get("budget_months", existing.budget_months)
@@ -229,8 +234,8 @@ class LedgerService:
         if payload["category_id"] != existing.category_id:
             # The user re-filed it by hand; the rule no longer explains it.
             payload["classification_rule_id"] = None
+        replacement = self.create_transaction(payload, commit=False)
         self._void(existing)
-        replacement = self.create_transaction(payload)
         self._repoint_external_refs(existing.id, replacement.id)
         logger.info("transaction_replaced old=%s new=%s", existing.id, replacement.id)
         return replacement
@@ -606,6 +611,10 @@ class LedgerService:
         transaction = self.get(transaction_id)
         if transaction.is_voided:
             return transaction
+        if transaction.external_source == "lent":
+            account = self.accounts.get(transaction.to_account_id)
+            if self.accounts.balance_minor(account) != transaction.amount_minor:
+                raise ValidationError("Undo repayments before voiding this loan.")
         self._void(transaction)
         logger.info("transaction_voided id=%s", transaction.id)
         return transaction

@@ -38,7 +38,7 @@ def test_old_encrypted_vault_upgrades_after_backup_and_preserves_ledger(tmp_path
             calls.append(bootstrap.current_revision(engine))
         assert bootstrap.upgrade(engine, before_change=before_change)
         assert calls == ['d9e5a1b7c302']
-        assert bootstrap.current_revision(engine) == 'e7a5c9214d03'
+        assert bootstrap.current_revision(engine) == 'f28dc135ab40'
         with engine.connect() as c:
             tx = c.execute(text('SELECT amount_minor,base_amount_minor,budget_months,budget_start_month FROM transactions WHERE id=300')).one()
             assert tuple(tx) == (90001, 90001, 1, None)

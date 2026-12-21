@@ -3,6 +3,11 @@ from __future__ import annotations
 from datetime import date
 
 from fastapi import APIRouter, Query
+from pydantic import BaseModel, Field
+from sqlalchemy import case, func, select, update
+
+from app.models.transaction import Transaction
+from app.core.exceptions import ValidationError
 
 from app.api.deps import LedgerDep, TransactionEntryDep
 from app.core.enums import CategoryKind, TransactionType
@@ -16,6 +21,90 @@ from app.schemas.transaction import (
 )
 
 router = APIRouter(tags=["transactions"])
+
+
+class EventStatus(BaseModel):
+    event_name: str = Field(min_length=1, max_length=100)
+    reimbursed: bool
+
+
+@router.get("/expense-events")
+def expense_events(ledger: LedgerDep) -> list[dict]:
+    tx = Transaction
+    rows = ledger.session.execute(select(
+        tx.event_name, func.count(tx.id), func.sum(tx.base_amount_minor),
+        func.sum(case((tx.reimbursed, tx.base_amount_minor), else_=0)),
+    ).where(tx.type == "expense", tx.is_voided.is_(False), tx.event_name.is_not(None))
+      .group_by(tx.event_name).order_by(func.max(tx.transaction_date).desc()))
+    return [dict(name=name, count=count, total=total, reimbursed=paid)
+            for name, count, total, paid in rows]
+
+
+@router.put("/expense-events/status")
+def event_status(payload: EventStatus, ledger: LedgerDep) -> dict:
+    result = ledger.session.execute(update(Transaction).where(
+        Transaction.type == "expense", Transaction.is_voided.is_(False),
+        Transaction.event_name == payload.event_name,
+    ).values(reimbursed=payload.reimbursed))
+    ledger.session.commit()
+    return {"count": result.rowcount}
+
+
+class LendingEntry(BaseModel):
+    account_id: int
+    amount_minor: int = Field(gt=0)
+    transaction_date: date
+    name: str = Field(default="", max_length=90)
+    loan_id: int | None = None
+
+
+@router.get("/lending")
+def lending(ledger: LedgerDep) -> list[dict]:
+    loans = ledger.session.scalars(select(Transaction).where(
+        Transaction.external_source == "lent", Transaction.is_voided.is_(False)
+    ).order_by(Transaction.transaction_date.desc()))
+    balances = {item.account.id: item for item in ledger.accounts.balances(include_archived=True)}
+    return [dict(id=t.id, name=t.description, account_id=t.to_account_id,
+                 date=t.transaction_date, currency=t.currency, original=t.amount_minor,
+                 outstanding=balances[t.to_account_id].balance_minor) for t in loans]
+
+
+@router.post("/lending", response_model=TransactionRead)
+def record_lending(payload: LendingEntry, ledger: LedgerDep) -> TransactionRead:
+    cash = ledger.accounts.get_active(payload.account_id)
+    if cash.account_type not in {"bank", "cash", "ewallet", "savings"}:
+        raise ValidationError("Choose a bank, savings, wallet or cash account.")
+    if payload.loan_id is None:
+        name = payload.name.strip()
+        if not name:
+            raise ValidationError("Enter a borrower or loan name.")
+        label = f"Due from {name} · {payload.transaction_date}"
+        account_name = label
+        number = 1
+        while ledger.accounts.repo.get_by_name(account_name):
+            number += 1
+            account_name = f"{label} ({number})"
+        receivable = ledger.accounts.create({
+            "name": account_name,
+            "currency": cash.currency, "account_type": "other_asset",
+        }, commit=False)
+        source, destination, description = cash, receivable, name
+    else:
+        loan = ledger.get(payload.loan_id)
+        if loan.is_voided or loan.external_source != "lent":
+            raise ValidationError("Choose an active loan.")
+        receivable = ledger.accounts.get_active(loan.to_account_id)
+        if payload.transaction_date < loan.transaction_date or cash.currency != receivable.currency:
+            raise ValidationError("Check repayment date and currency.")
+        if payload.amount_minor > ledger.accounts.balance_minor(receivable):
+            raise ValidationError("Repayment exceeds the outstanding principal.")
+        source, destination = receivable, cash
+        description = f"Repaid by {loan.description}"
+    return TransactionRead.model_validate(ledger.create_transfer({
+        "from_account_id": source.id, "to_account_id": destination.id,
+        "transaction_date": payload.transaction_date, "amount_minor": payload.amount_minor,
+        "description": description, "external_source": "lent" if payload.loan_id is None else "collected",
+    }))
 
 
 @router.get("/transactions/entry-options")
@@ -32,6 +121,7 @@ def list_transactions(
     currency: str | None = None,
     date_from: date | None = None,
     date_to: date | None = None,
+    event_name: str | None = None,
     search: str | None = None,
     include_voided: bool = False,
     limit: int = Query(default=50, ge=1, le=500),
@@ -44,6 +134,7 @@ def list_transactions(
         "currency": currency.upper() if currency else None,
         "date_from": date_from,
         "date_to": date_to,
+        "event_name": event_name,
         "search": search,
         "include_voided": include_voided,
     }

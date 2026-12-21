@@ -1,5 +1,6 @@
 import { PlusOutlined } from '@ant-design/icons';
-import { Button, Card } from 'antd';
+import { Lending } from './Lending';
+import { Button, Card, Tabs } from 'antd';
 import { useState } from 'react';
 
 import { PageHeader } from '@/components/common/PageHeader';
@@ -13,6 +14,7 @@ import { LiabilityRepayModal } from './components/LiabilityRepayModal';
 import { LiabilityProgressCard } from './components/LiabilityProgressCard';
 
 export function LiabilitiesPage() {
+  const [tab, setTab] = useState("borrowed");
   const liabilities = useLiabilities();
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Liability | null>(null);
@@ -22,10 +24,14 @@ export function LiabilitiesPage() {
 
   return <>
     <PageHeader title="Loans & repayments"
-      subtitle="Track each debt, record repayments and review repayment history."
-      actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => { setEditing(null); setFormOpen(true); }}>
+      subtitle="Track what you owe and what others owe you."
+      actions={tab === "borrowed" && <Button type="primary" icon={<PlusOutlined />} onClick={() => { setEditing(null); setFormOpen(true); }}>
         Add or track debt</Button>} />
-    <Card variant="borderless">
+    <Tabs activeKey={tab} onChange={setTab} items={[
+      { key: 'borrowed', label: 'Borrowed · I owe' },
+      { key: 'lent', label: 'Lent · Owed to me' },
+    ]} />
+    {tab === 'lent' ? <Lending /> : <Card variant="borderless">
       <p className="oi-muted">Progress compares the original amount with the current debt balance.
         Record interest separately when needed. To track an existing loan account, choose it when adding a debt.</p>
       <StateBoundary isLoading={liabilities.isLoading} error={liabilities.error}
@@ -35,7 +41,7 @@ export function LiabilitiesPage() {
             onEdit={(item) => { setEditing(item); setFormOpen(true); }} onRepay={setRepaying}
             onReceipt={setReceipt} onHistory={setHistory} />)}
       </StateBoundary>
-    </Card>
+    </Card>}
     <LiabilityFormModal open={formOpen} liability={editing} onClose={() => { setFormOpen(false); setEditing(null); }} />
     <LiabilityRepayModal open={Boolean(repaying)} liability={repaying} onClose={() => setRepaying(null)} />
     <LiabilityReceiptModal liability={receipt} onClose={() => setReceipt(null)} />

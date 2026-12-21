@@ -1,3 +1,4 @@
+import { ExpenseEvents } from './ExpenseEvents';
 import { DownOutlined, ImportOutlined, PlusOutlined, SwapOutlined } from '@ant-design/icons';
 import { Button, Card, Dropdown, Space } from 'antd';
 import { useState } from 'react';
@@ -18,6 +19,7 @@ const PAGE_SIZE = 25;
 
 export function TransactionsPage() {
   const navigate = useNavigate();
+  const [event, setEvent] = useState<string>();
   const [filters, setFilters] = useState<FilterState>({});
   const [page, setPage] = useState(1);
   const [formOpen, setFormOpen] = useState(false);
@@ -30,6 +32,7 @@ export function TransactionsPage() {
   const { data: categories } = useCategories(undefined, true);
   const query = useTransactions({
     ...filters,
+    event_name: event,
     limit: PAGE_SIZE,
     offset: (page - 1) * PAGE_SIZE,
   });
@@ -84,6 +87,10 @@ export function TransactionsPage() {
       />
 
       <Card variant="borderless" className="oi-card-flush">
+        <ExpenseEvents value={event} onChange={name => {
+          setEvent(name);
+          handleFilterChange({});
+        }} />
         <TransactionFilters
           value={filters}
           accounts={accounts ?? []}
@@ -121,6 +128,7 @@ export function TransactionsPage() {
       <TransactionFormModal
         open={formOpen}
         transaction={editing}
+        defaultEvent={event}
         onClose={() => {
           setFormOpen(false);
           setEditing(null);

@@ -56,12 +56,14 @@ describe('TransactionFormModal usage ranking', () => {
     renderWithProviders(<TransactionFormModal open onClose={() => {}} />);
     await screen.findByText('Daily wallet · CNY');
     await user.type(screen.getByRole('spinbutton', { name: 'Amount (CNY)' }), '9000');
+    await user.type(screen.getByRole("combobox", { name: /Expense event/ }), '上海出差');
+    await user.click(screen.getByRole('checkbox', { name: /Reimbursed/ }));
     const months = screen.getByRole('spinbutton', { name: 'Months' });
     await user.clear(months);
     await user.type(months, '3');
     await user.click(screen.getByRole('button', { name: 'Record transaction' }));
     await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
-    expect(create.mock.calls[0][0]).toMatchObject({ amount_minor: 900000, budget_months: 3, budget_start_month: null });
+    expect(create.mock.calls[0][0]).toMatchObject({ event_name: "上海出差", reimbursed: true, amount_minor: 900000, budget_months: 3, budget_start_month: null });
   });
 
   it('waits for a delayed ranking without resetting what the user has entered', async () => {

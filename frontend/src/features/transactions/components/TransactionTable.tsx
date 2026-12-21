@@ -60,6 +60,8 @@ export function TransactionTable({
           {row.type !== 'transfer' ? <span className="oi-row-meta oi-transaction-compact-meta">
             {accountName(row.account_id)} · {categoryName(row.category_id) ?? 'Uncategorised'}
           </span> : null}
+          {row.event_name && <Tag color="blue">{row.event_name}</Tag>}
+          {row.reimbursed && <Tag color="green">Reimbursed</Tag>}
           {row.is_voided ? <Tag color="default">Voided</Tag> : null}
           {row.type === 'expense' && ((row.budget_months ?? 1) > 1 || row.budget_start_month) ?
             <span className="oi-row-meta">Budget: {row.budget_months ?? 1} month(s)</span> : null}

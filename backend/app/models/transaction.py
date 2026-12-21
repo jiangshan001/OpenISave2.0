@@ -69,6 +69,9 @@ class Transaction(Base, TimestampMixin):
     external_transaction_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     classification_rule_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
+    event_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    reimbursed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0")
+
     # Budget-only allocation. Cash flow remains on transaction_date.
     budget_months: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
     budget_start_month: Mapped[date | None] = mapped_column(Date, nullable=True)

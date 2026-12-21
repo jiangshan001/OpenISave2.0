@@ -9,6 +9,18 @@ key is kept in Windows Credential Manager. Outbound requests fetch exchange rate
 (currency codes only), public update information and signed app update packages.
 Ledger data, account details and encryption keys stay on this computer.
 
+## What's new in 2.5.0
+
+- Open Loans & repayments → Lent to lend money, collect principal in instalments
+  and expand each row for its history. Use the generated asset account only
+  for this loan. Record interest separately as income.
+- Add an event name when entering or editing expenses. Reuse the exact name
+  across categories and dates. Select the event in Transactions to see totals
+  in CNY and mark or undo reimbursement across the whole event.
+- The Reimbursed checkbox works on individual expenses too. It removes the
+  expense from spending reports and budgets while preserving the original
+  payment. The flag alone does not credit a bank account.
+
 ## What's new in 2.4.8
 
 - **Distinctive account cards:** the Accounts page now uses card-shaped designs

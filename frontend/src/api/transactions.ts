@@ -2,6 +2,7 @@ import { api } from './client';
 import type { CurrencyCode, Page, Transaction, TransactionType } from '@/types';
 
 export interface TransactionFilters {
+  event_name?: string;
   account_id?: number;
   type?: TransactionType;
   category_id?: number;
@@ -15,6 +16,8 @@ export interface TransactionFilters {
 }
 
 export interface TransactionPayload {
+  event_name?: string | null;
+  reimbursed?: boolean;
   type: 'income' | 'expense';
   account_id: number;
   amount_minor: number;

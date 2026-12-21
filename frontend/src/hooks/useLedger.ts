@@ -12,7 +12,7 @@ import {
 import { LEDGER_DEPENDENT_KEYS, queryKeys } from './queryKeys';
 
 /** Invalidate every view whose numbers depend on the ledger. */
-function useLedgerInvalidation() {
+export function useLedgerInvalidation() {
   const client = useQueryClient();
   return () => {
     LEDGER_DEPENDENT_KEYS.forEach((key) => {

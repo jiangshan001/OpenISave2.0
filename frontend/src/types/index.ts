@@ -66,6 +66,8 @@ export interface AccountBalance extends Account {
 }
 
 export interface Transaction {
+  event_name?: string | null;
+  reimbursed?: boolean;
   id: number;
   type: TransactionType;
   transaction_date: string;

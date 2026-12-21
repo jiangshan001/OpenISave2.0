@@ -36,6 +36,7 @@ class TransactionRepository:
         currency: str | None = None,
         date_from: date | None = None,
         date_to: date | None = None,
+        event_name: str | None = None,
         search: str | None = None,
         include_voided: bool = False,
     ) -> Select:
@@ -62,6 +63,8 @@ class TransactionRepository:
             stmt = stmt.where(Transaction.transaction_date >= date_from)
         if date_to is not None:
             stmt = stmt.where(Transaction.transaction_date <= date_to)
+        if event_name:
+            stmt = stmt.where(Transaction.event_name == event_name)
         if search:
             pattern = f"%{search}%"
             stmt = stmt.where(
@@ -110,6 +113,7 @@ class TransactionRepository:
             select(Transaction.type, func.coalesce(func.sum(Transaction.base_amount_minor), 0))
             .where(
                 Transaction.is_voided.is_(False),
+                Transaction.reimbursed.is_(False),
                 Transaction.transaction_date >= start,
                 Transaction.transaction_date <= end,
                 Transaction.type.in_([TransactionType.INCOME.value, TransactionType.EXPENSE.value]),
@@ -129,6 +133,7 @@ class TransactionRepository:
             )
             .where(
                 Transaction.is_voided.is_(False),
+                Transaction.reimbursed.is_(False),
                 Transaction.type == kind,
                 Transaction.transaction_date >= start,
                 Transaction.transaction_date <= end,
@@ -144,6 +149,7 @@ class TransactionRepository:
             return 0
         stmt = select(func.coalesce(func.sum(Transaction.base_amount_minor), 0)).where(
             Transaction.is_voided.is_(False),
+            Transaction.reimbursed.is_(False),
             Transaction.type == TransactionType.EXPENSE.value,
             Transaction.transaction_date >= start,
             Transaction.transaction_date <= end,
@@ -167,6 +173,7 @@ class TransactionRepository:
             )
             .where(
                 Transaction.is_voided.is_(False),
+                Transaction.reimbursed.is_(False),
                 Transaction.transaction_date >= start,
                 Transaction.transaction_date <= end,
                 Transaction.type.in_([TransactionType.INCOME.value, TransactionType.EXPENSE.value]),
@@ -182,6 +189,7 @@ class TransactionRepository:
             select(month, Transaction.type, func.coalesce(func.sum(Transaction.base_amount_minor), 0))
             .where(
                 Transaction.is_voided.is_(False),
+                Transaction.reimbursed.is_(False),
                 Transaction.transaction_date >= start,
                 Transaction.transaction_date <= end,
                 Transaction.type.in_([TransactionType.INCOME.value, TransactionType.EXPENSE.value]),
