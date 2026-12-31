@@ -20,6 +20,20 @@ const DATA: CategoryBreakdown[] = [
 ];
 
 describe('CategoryPieChart hierarchy', () => {
+  it('opens the selected event even with other null category IDs', async () => {
+    const user = setupUser();
+    const event = { category_id: null, parent_name: null, amount_minor: 1000 };
+    renderWithProviders(<CategoryPieChart currency="CNY" data={[
+      { ...event, category_name: 'Uncategorised' },
+      { ...event, category_name: 'Trip', event_name: 'Trip', children: [DATA[1]] },
+      { ...event, category_name: 'Visit', event_name: 'Visit', children: [DATA[0]] },
+    ]} />);
+    expect(screen.queryByText('Transport')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'View Visit breakdown' }));
+    expect(screen.getByText('Transport')).toBeInTheDocument();
+    expect(screen.queryByText('Food')).not.toBeInTheDocument();
+  });
+
   it('shows parent totals, drills into child shares, and returns to the overview', async () => {
     const user = setupUser();
     const { container } = renderWithProviders(<CategoryPieChart data={DATA} currency="CNY" />);

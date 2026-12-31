@@ -9,6 +9,17 @@ key is kept in Windows Credential Manager. Outbound requests fetch exchange rate
 (currency codes only), public update information and signed app update packages.
 Ledger data, account details and encryption keys stay on this computer.
 
+## What's new in 2.5.1
+
+- Select expenses and transfers across pages in Transactions, then choose Add to event
+  or Remove from event. Changing filters clears the selection. Each batch accepts up
+  to 500 rows and keeps categories, payment amounts and reimbursement status intact.
+- Overview and Reports show each event once alongside ordinary spending categories.
+  Click an event to see its category breakdown for the month. Transfers and reimbursed
+  expenses stay searchable without increasing spending.
+- Restored the account artwork for HSBC, Bank of China, China Merchants Bank, Monzo,
+  WeChat Pay and Alipay. The images ship with the app and work offline.
+
 ## What's new in 2.5.0
 
 - Open Loans & repayments → Lent to lend money, collect principal in instalments

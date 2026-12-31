@@ -44,12 +44,12 @@ export function ExpenseEvents({ value, onChange }: {
     {selected ? <>
       <span>All dates · {selected.count} expenses · {formatMoney(selected.total, 'CNY')} total
         {' · '}{formatMoney(selected.reimbursed, 'CNY')} reimbursed</span>
-      <Popconfirm title={paid ? 'Restore all expenses to daily spending?' : 'Mark the entire event reimbursed?'}
+      {selected.count > 0 && <Popconfirm title={paid ? 'Restore all expenses to daily spending?' : 'Mark the entire event reimbursed?'}
         description="Applies to all dates and categories. Account balances stay unchanged."
         onConfirm={() => status.mutate(!paid)}>
         <Button loading={status.isPending}>{paid ? 'Undo reimbursement' : 'Mark all reimbursed'}</Button>
-      </Popconfirm>
+      </Popconfirm>}
     </> : <span className="oi-muted">{events.isError ? 'Could not load events.' :
-      'Add an event when creating or editing an expense.'}</span>}
+      'Select expenses or transfers below to group them into an event.'}</span>}
   </Space>;
 }

@@ -67,6 +67,7 @@ export function ReportsPage() {
                     <CategoryPieChart
                       data={data.expense_by_category}
                       currency={data.base_currency}
+                      maxSlices={Infinity}
                       height={300}
                     />
                   ) : (

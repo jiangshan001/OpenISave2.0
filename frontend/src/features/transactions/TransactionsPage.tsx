@@ -1,3 +1,4 @@
+import { BulkEvent } from "./BulkEvent";
 import { ExpenseEvents } from './ExpenseEvents';
 import { DownOutlined, ImportOutlined, PlusOutlined, SwapOutlined } from '@ant-design/icons';
 import { Button, Card, Dropdown, Space } from 'antd';
@@ -19,6 +20,7 @@ const PAGE_SIZE = 25;
 
 export function TransactionsPage() {
   const navigate = useNavigate();
+  const [selected, setSelected] = useState<number[]>([]);
   const [event, setEvent] = useState<string>();
   const [filters, setFilters] = useState<FilterState>({});
   const [page, setPage] = useState(1);
@@ -45,6 +47,7 @@ export function TransactionsPage() {
   };
 
   const handleFilterChange = (next: FilterState) => {
+    setSelected([]);
     setFilters(next);
     setPage(1);
   };
@@ -97,6 +100,10 @@ export function TransactionsPage() {
           categories={categories ?? []}
           onChange={handleFilterChange}
         />
+        <BulkEvent ids={selected} clear={() => setSelected([])} onDone={() => {
+          setSelected([]);
+          setPage(1);
+        }} />
         <StateBoundary
           isLoading={query.isLoading}
           error={query.error}
@@ -106,6 +113,8 @@ export function TransactionsPage() {
           emptyDescription="Transactions need somewhere to live. Create a bank account, then record your first entry."
         >
           <TransactionTable
+            selectedIds={selected}
+            onSelectionChange={setSelected}
             rows={query.data?.items ?? []}
             accounts={accounts ?? []}
             categories={categories ?? []}

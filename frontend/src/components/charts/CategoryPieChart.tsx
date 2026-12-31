@@ -15,7 +15,7 @@ interface CategoryPieChartProps {
   maxSlices?: number;
 }
 
-const rowKey = (row: CategoryBreakdown) => String(row.category_id ?? 'uncategorised');
+const rowKey = (row: CategoryBreakdown) => row.event_name ? 'event:' + row.event_name : String(row.category_id ?? 'uncategorised');
 const ranked = (rows: CategoryBreakdown[]) => [...rows]
   .filter((row) => row.amount_minor > 0).sort((a, b) => b.amount_minor - a.amount_minor);
 
@@ -119,7 +119,7 @@ export function CategoryPieChart({ data, currency, height = 240, maxSlices = 7 }
                   ? patternSwatch(parentColor, palette.dotFill, index)
                   : { background: colorForIndex(index) }} />
                 <span className="oi-alloc-label" title={slice.name}>
-                  {slice.name}{expandable ? <span aria-hidden="true"> ›</span> : null}
+                  {slice.row.event_name && <small>Event · </small>}{slice.name}{expandable ? <span aria-hidden="true"> ›</span> : null}
                 </span>
                 <span className="oi-strong">{formatMoney(slice.valueMinor, currency)}</span>
                 <span className="oi-alloc-share">

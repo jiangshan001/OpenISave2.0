@@ -28,13 +28,36 @@ class EventStatus(BaseModel):
     reimbursed: bool
 
 
+class EventAssignment(BaseModel):
+    transaction_ids: list[int] = Field(min_length=1, max_length=500)
+    event_name: str | None = Field(max_length=100)
+
+
+@router.put("/expense-events/transactions")
+def assign_event(payload: EventAssignment, ledger: LedgerDep) -> dict:
+    ids = set(payload.transaction_ids)
+    name = payload.event_name.strip() if payload.event_name is not None else None
+    if name == "":
+        raise ValidationError("Enter an event name.")
+    result = ledger.session.execute(update(Transaction).where(
+        Transaction.id.in_(ids), Transaction.is_voided.is_(False),
+        Transaction.type.in_(["expense", "transfer"]),
+    ).values(event_name=name))
+    if result.rowcount != len(ids):
+        ledger.session.rollback()
+        raise ValidationError("Selection changed. Select active expenses or transfers and try again.")
+    ledger.session.commit()
+    return {"count": len(ids)}
+
+
 @router.get("/expense-events")
 def expense_events(ledger: LedgerDep) -> list[dict]:
     tx = Transaction
     rows = ledger.session.execute(select(
-        tx.event_name, func.count(tx.id), func.sum(tx.base_amount_minor),
+        tx.event_name, func.count(case((tx.type == "expense", tx.id))),
+        func.sum(case((tx.type == "expense", tx.base_amount_minor), else_=0)),
         func.sum(case((tx.reimbursed, tx.base_amount_minor), else_=0)),
-    ).where(tx.type == "expense", tx.is_voided.is_(False), tx.event_name.is_not(None))
+    ).where(tx.type.in_(["expense", "transfer"]), tx.is_voided.is_(False), tx.event_name.is_not(None))
       .group_by(tx.event_name).order_by(func.max(tx.transaction_date).desc()))
     return [dict(name=name, count=count, total=total, reimbursed=paid)
             for name, count, total, paid in rows]

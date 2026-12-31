@@ -22,15 +22,23 @@ export function CategoryTable({
   return (
     <Card title={title} variant="borderless" styles={{ body: { padding: 0 } }}>
       <Table<CategoryBreakdown>
-        rowKey={(row) => String(row.category_id ?? 'none')}
+        rowKey="key"
+        expandable={{ expandRowByClick: true }}
         size="small"
         pagination={false}
-        dataSource={rows}
+        dataSource={rows.map(row => ({
+          ...row,
+          key: row.event_name ? 'event:' + row.event_name : String(row.category_id ?? 'none'),
+          children: row.children?.map(child => ({
+            ...child, key: JSON.stringify([row.event_name, child.category_id]),
+          })),
+        }))}
         locale={{ emptyText: <span className="oi-muted">Nothing recorded</span> }}
         columns={[
           {
             title: 'Category',
             render: (_, row) =>
+              row.event_name ? <><Tag color="blue">Event</Tag>{row.category_name}</> :
               row.parent_name ? `${row.parent_name} · ${row.category_name}` : row.category_name,
           },
           {

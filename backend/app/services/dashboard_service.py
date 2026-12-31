@@ -40,9 +40,31 @@ class DashboardService:
         self.transactions = TransactionRepository(session)
         self.categories = CategoryRepository(session)
 
+    def _event_rows(self, start: date, end: date, kind: CategoryKind) -> list[dict]:
+        if kind != CategoryKind.EXPENSE:
+            return []
+        events = {}
+        for name, category_id, amount in self.transactions.event_totals(start, end):
+            event = events.setdefault(name, {
+                "event_name": name, "category_name": name, "category_id": None,
+                "parent_name": None, "amount_minor": 0, "children": [],
+            })
+            category = self.categories.get(category_id) if category_id else None
+            event["amount_minor"] += amount
+            event["children"].append({
+                "category_id": category_id,
+                "category_name": category.name if category else "Uncategorised",
+                "parent_name": None, "amount_minor": amount,
+            })
+        for event in events.values():
+            event["children"].sort(key=lambda row: row["amount_minor"], reverse=True)
+        return list(events.values())
+
     def category_breakdown(self, start: date, end: date, kind: CategoryKind) -> list[dict]:
-        totals = self.transactions.totals_by_category(start, end, kind.value)
-        rows: list[dict] = []
+        totals = self.transactions.totals_by_category(
+            start, end, kind.value, exclude_events=kind == CategoryKind.EXPENSE
+        )
+        rows = self._event_rows(start, end, kind)
         for category_id, amount in totals.items():
             if amount == 0:
                 continue
@@ -101,7 +123,9 @@ class DashboardService:
         Archived categories remain in the tree to preserve historical reporting.
         A parent with direct entries exposes those separately in its child view.
         """
-        totals = self.transactions.totals_by_category(start, end, kind.value)
+        totals = self.transactions.totals_by_category(
+            start, end, kind.value, exclude_events=kind == CategoryKind.EXPENSE
+        )
         categories = self.categories.list(kind=kind.value, include_inactive=True)
         by_id = {category.id: category for category in categories}
         children: dict[int | None, list] = {}
@@ -129,6 +153,7 @@ class DashboardService:
             }
 
         roots = [build(category) for category in children.get(None, [])]
+        roots.extend(self._event_rows(start, end, kind))
         if totals.get(None, 0) > 0:
             roots.append({
                 "category_id": None, "category_name": "Uncategorised",

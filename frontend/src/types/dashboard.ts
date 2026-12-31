@@ -2,6 +2,7 @@ import type { AccountGroup, AccountType, CurrencyCode, FxRateStatus, Transaction
   OverallBudgetUsage } from '.';
 
 export interface CategoryBreakdown {
+  event_name?: string;
   category_id: number | null;
   category_name: string;
   parent_name: string | null;

@@ -69,3 +69,40 @@ def test_lending_and_event_api(session, accounts):
     assert client.get("/api/v1/expense-events").json()[0]["reimbursed"] == 12000
     rows = client.get("/api/v1/transactions", params=event).json()
     assert rows["total"] == 1 and rows["items"][0]["reimbursed"]
+
+
+def test_bulk_event_drilldown(session, ledger, accounts, categories, dashboard, reports):
+    from app.core.enums import CategoryKind
+    from tests.test_api_end_to_end import build_client
+
+    client = build_client(session)
+    bank = make_account(accounts, "Bank", "CNY", "500")
+    wallet = make_account(accounts, "Cash", "CNY", "0")
+    hotel = categories.create({"name": "旅店", "kind": "expense"})
+    taxi = categories.create({"name": "打车", "kind": "expense"})
+    today = date.today()
+    data = dict(account_id=bank.id, transaction_date=today, type="expense", amount_minor=1000)
+    a = ledger.create_transaction(dict(data, category_id=hotel.id))
+    b = ledger.create_transaction(dict(data, category_id=taxi.id))
+    ledger.create_transaction(dict(data, category_id=taxi.id))
+    c = ledger.create_transfer(dict(data, from_account_id=bank.id, to_account_id=wallet.id))
+    paid = ledger.create_transaction(dict(data, reimbursed=True))
+    void = ledger.create_transaction(data)
+    ledger.void(void.id)
+    url = "/api/v1/expense-events/transactions"
+    body = dict(transaction_ids=[a.id, b.id, c.id, paid.id], event_name=" 出差 ")
+    assert client.put(url, json=dict(body, transaction_ids=[a.id, void.id])).is_error
+    assert ledger.get(a.id).event_name is None
+    assert client.put(url, json=body).json() == {"count": 4}
+    assert expense_events(ledger) == [dict(name="出差", count=3, total=3000, reimbursed=1000)]
+    assert ledger.count(event_name="出差") == 4
+    for rows in [dashboard.parent_category_breakdown(today, today, CategoryKind.EXPENSE),
+                 reports.monthly(today.year, today.month)["expense_by_category"]]:
+        assert sum(row["amount_minor"] for row in rows) == 3000
+        event = next(row for row in rows if row.get("event_name") == "出差")
+        assert event["amount_minor"] == 2000
+        assert {child["category_name"] for child in event["children"]} == {"旅店", "打车"}
+        assert next(row for row in rows if row["category_id"] == taxi.id)["amount_minor"] == 1000
+    assert client.put(url, json=dict(body, event_name=None)).json() == {"count": 4}
+    assert not expense_events(ledger)
+    assert ledger.get(paid.id).reimbursed

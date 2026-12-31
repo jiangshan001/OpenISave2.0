@@ -125,7 +125,16 @@ class TransactionRepository:
             totals[row_type] = int(total)
         return totals
 
-    def totals_by_category(self, start: date, end: date, kind: str) -> dict[int | None, int]:
+    def event_totals(self, start: date, end: date):
+        tx = Transaction
+        return self.session.execute(
+            select(tx.event_name, tx.category_id, func.sum(tx.base_amount_minor))
+            .where(tx.type == "expense", tx.is_voided.is_(False), tx.reimbursed.is_(False),
+                   tx.event_name.is_not(None), tx.transaction_date.between(start, end))
+            .group_by(tx.event_name, tx.category_id)
+        )
+
+    def totals_by_category(self, start: date, end: date, kind: str, *, exclude_events: bool = False) -> dict[int | None, int]:
         stmt = (
             select(
                 Transaction.category_id,
@@ -140,6 +149,8 @@ class TransactionRepository:
             )
             .group_by(Transaction.category_id)
         )
+        if exclude_events:
+            stmt = stmt.where(Transaction.event_name.is_(None))
         return {row[0]: int(row[1]) for row in self.session.execute(stmt)}
 
     def expense_total_for_categories(

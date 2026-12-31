@@ -9,6 +9,8 @@ import { TRANSACTION_TYPE_COLORS, TRANSACTION_TYPE_LABELS } from '@/utils/labels
 
 interface TransactionTableProps {
   rows: Transaction[];
+  selectedIds?: number[];
+  onSelectionChange?: (ids: number[]) => void;
   accounts: Account[];
   categories: Category[];
   loading?: boolean;
@@ -20,6 +22,8 @@ interface TransactionTableProps {
 
 export function TransactionTable({
   rows,
+  selectedIds,
+  onSelectionChange,
   accounts,
   categories,
   loading,
@@ -159,6 +163,15 @@ export function TransactionTable({
   return (
     <Table<Transaction>
       rowKey="id"
+      rowSelection={onSelectionChange ? {
+        selectedRowKeys: selectedIds,
+        preserveSelectedRowKeys: true,
+        getCheckboxProps: row => ({
+          disabled: row.is_voided || !['expense', 'transfer'].includes(row.type),
+          'aria-label': 'Select ' + (row.description || row.id),
+        }),
+        onChange: keys => onSelectionChange(keys.map(Number)),
+      } : undefined}
       size={compact ? 'small' : 'middle'}
       loading={loading}
       dataSource={rows}
