@@ -1,24 +1,22 @@
 # Account card design references
 
-The Accounts page uses original, simplified card artwork inspired by issuer
-cards and service colours. An institution can issue many different cards, so
-the theme is a visual cue, not a claim about the user's particular product.
-There are no payment-network marks, account numbers, issuer logos, or remote
-images in the card faces. Visuals and theme matching never alter ledger data.
+The Accounts page uses six locally bundled 1096 × 618 card illustrations.
+The account name, balance, labels and actions appear below the artwork, and
+institution matching selects the illustration. Issuer and network marks are
+part of the illustrated card design.
 
 | Theme | Reference and interpretation |
 | --- | --- |
-| HSBC | [HSBC UK accessible cards](https://www.about.hsbc.co.uk/-/media/uk/en/hsbc-uk/community/pdf/220221-hsbc-uk-2021-society-report.pdf): grey cards with red geometry; the design uses a dark grey face and abstract red facets. |
-| Bank of China | [Great Wall International debit-card guide](https://pic.bankofchina.com/bocappd/uk/201312/P020131219323420638147.pdf) and [Great Wall card design](https://www.bankofchina.com/bcservice/bc2/201309/t20130923_2491320.html): blue tones and the Great Wall, interpreted as an original line illustration. |
-| China Merchants Bank | [CMB debit card photograph](https://blog.qjyg.de/post/tools/foreign-card/): a blue card with a radial sunflower-like motif, interpreted as a gold sunburst. Card designs vary by product. |
+| HSBC | The supplied HSBC UK Global Money debit-card reference, recomposed in landscape with its blue horizon and translucent hexagon. |
+| Bank of China | The [Great Wall RMB debit card](https://www.bankofchina.com/bcservice/bc2/201010/t20101026_1178869.html), with a light blue sky, ink-wash Great Wall and UnionPay mark. |
+| China Merchants Bank | The supplied red debit-card reference with gold brush lettering and a gold chip. |
 | China Construction Bank | [Long Card product page](https://www.ccb.com/chn/home/gnfx/gnfxgglm/fqdywtj/ywtj/lccpzl/lkt/index.shtml) and [Long Card guide](https://company1.ccb.com/upload/file/index/201647172540862259.pdf): dragon-card references inform the blue and gold flowing pattern. |
-| Monzo | [Monzo current accounts](https://monzo.com/current-account) and [Monzo brand update](https://monzo.com/blog/weve-had-a-little-makeover): its signature hot-coral card and dark navy type. |
+| Monzo | The [Monzo personal current account](https://monzo.com/current-account/personal) Hot Coral debit card with a white wordmark and Mastercard circles. |
 | Barclays | [Barclays debit cards](https://www.barclays.co.uk/current-accounts/debit-cards/): the blue card family is interpreted with blue concentric lines. |
-| WeChat Pay | [WeChat Pay brand image](https://blog.topremit.com/id/ewallet-di-china/): green and overlapping conversational shapes, adapted for a digital wallet. |
-| Alipay | [Alipay user manual](https://hl.alipay.com/hd/user_manual.pdf): blue and cyan brand colours, adapted as a digital-wallet card. |
+| WeChat Pay | Green landscape wallet artwork with a white speech bubble and payment check. |
+| Alipay | Blue landscape wallet artwork with a white Alipay mark. |
 | Housing provident fund | [National housing provident-fund service identity](https://app.www.gov.cn/govdata/gov/202107/15/473486/article.html): red provides the colour reference; the geometric pattern is original and does not reproduce the official mark. |
 
 Savings, loans, investments, cash and unrecognised institutions use distinct
-type-based or deterministic fallback designs. Chips are decorative and only
-shown on bank and credit-card accounts; wallets and housing funds do not
-pretend to be physical payment cards.
+type-based or deterministic fallback designs. Patterned bank and credit-card
+faces can display a decorative chip.

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { ACCOUNT_CARD_ARTWORK } from './accountCardArtwork';
 import { ACCOUNT_THEME_IDS } from './accountTheme';
 import { GOAL_KINDS } from './goalTheme';
 import { DARK_PALETTE, LIGHT_PALETTE } from './palette';
@@ -61,13 +62,23 @@ describe('account theme styles', () => {
     }
   });
 
-  it('gives every card face a readable foreground and background', () => {
+  it('gives every patterned card face a readable foreground and background', () => {
     const cards = css('accountCards.css');
     const rule = /^\.oi-acct\[data-acct='([\w-]+)'\] \{ --face-bg: (#[0-9a-f]{6}); --face-ink: (#[0-9a-f]{6});/gm;
     const faces = Object.fromEntries([...cards.matchAll(rule)].map(([, id, bg, ink]) => [id, { bg, ink }]));
-    expect(ACCOUNT_THEME_IDS.filter((id) => !faces[id])).toEqual([]);
-    for (const id of ACCOUNT_THEME_IDS) {
+    const patterned = ACCOUNT_THEME_IDS.filter((id) => !ACCOUNT_CARD_ARTWORK[id]);
+    expect(patterned.filter((id) => !faces[id])).toEqual([]);
+    for (const id of patterned) {
       expect(contrast(faces[id].ink, faces[id].bg), `${id} card face`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('keeps the account details below the artwork readable in both themes', () => {
+    expect(css('accountCards.css')).toMatch(/\.oi-account-card--with-artwork\.oi-acct\s*\{[^}]*background: var\(--oi-surface\);/);
+    for (const theme of [LIGHT_PALETTE, DARK_PALETTE]) {
+      for (const ink of [theme.text, theme.text2, theme.muted]) {
+        expect(contrast(ink, theme.surface)).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 });

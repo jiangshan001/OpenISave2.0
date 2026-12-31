@@ -7,8 +7,7 @@
  * fallback palette picked by a stable hash of institution + account name.
  * Nothing here is random and nothing is written back to the vault.
  *
- * Card artwork is an original interpretation of institutional colours and
- * physical-card motifs, rather than a copy of an issuer's artwork or logo.
+ * The Accounts page can use the palette id to select bundled card artwork.
  */
 import type { AccountType } from '@/types';
 

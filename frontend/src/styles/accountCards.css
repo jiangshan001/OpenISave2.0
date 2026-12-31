@@ -1,13 +1,7 @@
-/* Card-face colours stay consistent across app themes. The smaller monogram
-   wells elsewhere still use the light/dark palettes in accountThemes.css. */
-.oi-acct[data-acct='hsbc'] { --face-bg: #30363c; --face-ink: #ffffff; }
-.oi-acct[data-acct='boc'] { --face-bg: #234258; --face-ink: #ffffff; }
-.oi-acct[data-acct='cmb'] { --face-bg: #12365d; --face-ink: #ffffff; }
+/* Motif-based card faces have their own colours. Monogram wells elsewhere
+   use the light/dark palettes in accountThemes.css. */
 .oi-acct[data-acct='ccb'] { --face-bg: #174477; --face-ink: #ffffff; }
-.oi-acct[data-acct='monzo'] { --face-bg: #f37765; --face-ink: #1c2635; }
 .oi-acct[data-acct='barclays'] { --face-bg: #07557c; --face-ink: #ffffff; }
-.oi-acct[data-acct='wechat'] { --face-bg: #17633f; --face-ink: #ffffff; }
-.oi-acct[data-acct='alipay'] { --face-bg: #00569c; --face-ink: #ffffff; }
 .oi-acct[data-acct='cash'] { --face-bg: #5b5132; --face-ink: #ffffff; }
 .oi-acct[data-acct='savings'] { --face-bg: #245c64; --face-ink: #ffffff; }
 .oi-acct[data-acct='provident'] { --face-bg: #853d35; --face-ink: #ffffff; }
@@ -32,13 +26,35 @@
   padding: 0;
 }
 
+.oi-account-card--with-artwork.oi-acct {
+  border-radius: 16px;
+  background: var(--oi-surface);
+  box-shadow: inset 0 0 0 1px var(--oi-border);
+}
+
+.oi-account-artwork {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  background: var(--oi-surface-2);
+}
+
+.oi-account-info {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.oi-account-card--with-artwork .oi-account-info {
+  padding: 14px 16px 0;
+}
+
 .oi-account-face {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  display: flex;
-  flex: 1 0 auto;
-  flex-direction: column;
   min-height: 206px;
   padding: 19px 20px 17px;
   border: 1px solid color-mix(in srgb, var(--face-ink) 15%, transparent);
@@ -69,50 +85,12 @@
   mask-image: linear-gradient(100deg, transparent 0, #000 65%);
 }
 
-/* Original motifs, based on the card families and brand colours in the
-   design notes. They are decorative and contain no issuer or network logo. */
-.oi-acct[data-acct='hsbc'] .oi-account-face::after {
-  inset: 0 0 0 24%;
-  opacity: .9;
-  background: linear-gradient(139deg, transparent 38%, #bd2635 38% 54%, transparent 54%),
-    linear-gradient(42deg, transparent 57%, #8e1e2c 57% 72%, transparent 72%);
-  mask-image: linear-gradient(100deg, transparent, #000 65%);
-}
-
-.oi-acct[data-acct='boc'] .oi-account-face::after {
-  inset: 10% -4% -5% 22%;
-  opacity: .72;
-  background: url('../assets/account-wall.svg') right bottom / contain no-repeat;
-  mask-image: linear-gradient(95deg, transparent, #000 37%);
-}
-
-.oi-acct[data-acct='cmb'] .oi-account-face::after {
-  inset: -20% -22% -20% 22%;
-  opacity: .48;
-  background: repeating-conic-gradient(from 2deg at 72% 50%, #e2be79 0deg 3deg, transparent 3deg 10deg);
-  mask-image: radial-gradient(circle at 72% 50%, transparent 0 14%, #000 16% 49%, transparent 66%),
-    linear-gradient(to right, transparent 15%, #000 80%);
-  mask-composite: intersect;
-}
-
+/* Motifs for the cards that use colours and patterns. */
 .oi-acct[data-acct='ccb'] .oi-account-face::after {
   opacity: .34;
   background: repeating-radial-gradient(ellipse at 100% 100%, transparent 0 12px, #e3cf9e 13px 15px, transparent 16px 26px);
 }
 
-.oi-acct[data-acct='monzo'] .oi-account-face::after {
-  opacity: .3;
-  background: linear-gradient(135deg, transparent 42%, #ec4f48 42% 62%, transparent 62%),
-    radial-gradient(circle at 92% 28%, #ffc2ac 0 18%, transparent 18.5%);
-}
-
-.oi-acct[data-acct='wechat'] .oi-account-face::after {
-  opacity: .32;
-  background: radial-gradient(ellipse at 66% 38%, #a6ebc6 0 24%, transparent 24.5%),
-    radial-gradient(ellipse at 92% 64%, #a6ebc6 0 21%, transparent 21.5%);
-}
-
-.oi-acct[data-acct='alipay'] .oi-account-face::after,
 .oi-acct[data-acct='barclays'] .oi-account-face::after {
   opacity: .35;
   background: repeating-radial-gradient(circle at 90% 50%, transparent 0 15px, #a3dfff 16px 19px, transparent 20px 30px);
@@ -145,7 +123,7 @@
 
 .oi-account-face .oi-account-institution,
 .oi-account-face .oi-money-base,
-.oi-account-balance-label {
+.oi-account-face .oi-account-balance-label {
   color: color-mix(in srgb, var(--face-ink) 78%, transparent);
 }
 
@@ -169,6 +147,10 @@
   margin: 20px 0 14px;
 }
 
+.oi-account-card--with-artwork .oi-account-card-detail {
+  margin: 12px 0;
+}
+
 .oi-card-chip {
   flex: none;
   width: 32px;
@@ -189,22 +171,27 @@
 .oi-account-balance-label {
   display: block;
   margin-bottom: 2px;
+  color: var(--oi-muted);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: .1em;
   text-transform: uppercase;
 }
 
-.oi-account-face .oi-acct-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.oi-account-face .oi-acct-head-text { min-width: 0; overflow-wrap: anywhere; }
-.oi-account-face .oi-acct-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; margin-bottom: 0; }
-.oi-account-face .oi-acct-tags .oi-chip { font-weight: 500; }
+.oi-account-info .oi-acct-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.oi-account-info .oi-acct-head-text { min-width: 0; overflow-wrap: anywhere; }
+.oi-account-info .oi-acct-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; margin-bottom: 0; }
+.oi-account-info .oi-acct-tags .oi-chip { font-weight: 500; }
 
 .oi-account-card.oi-acct .oi-account-actions {
   width: 100%;
   margin: 0 !important;
   padding: 7px 3px 0;
   border: 0;
+}
+
+.oi-account-card--with-artwork.oi-acct .oi-account-actions {
+  padding: 8px 12px 10px;
 }
 
 .oi-account-card.oi-acct .oi-account-actions .ant-btn { padding-inline: 4px; color: var(--oi-text-2); }
@@ -214,11 +201,11 @@
 /* The desktop sidebar leaves a very narrow card at small window widths. */
 @media (max-width: 600px) {
   .oi-account-face { padding: 16px 14px; }
-  .oi-account-face .oi-card-title-row { display: block; }
-  .oi-account-face .oi-card-title-row > .oi-chip { display: inline-flex; margin-top: 9px; }
+  .oi-account-info .oi-card-title-row { display: block; }
+  .oi-account-info .oi-card-title-row > .oi-chip { display: inline-flex; margin-top: 9px; }
   .oi-account-card-detail { display: block; margin: 14px 0; }
   .oi-card-chip { display: block; margin-bottom: 9px; }
-  .oi-account-face .oi-money-xl { font-size: 21px; }
+  .oi-account-info .oi-money-xl { font-size: 21px; }
   .oi-account-card.oi-acct .oi-account-actions .ant-btn { padding-inline: 2px; font-size: 12px; }
   .oi-account-card.oi-acct .oi-account-actions .anticon { display: none; }
 }
